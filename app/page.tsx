@@ -1,101 +1,173 @@
-import Image from "next/image";
+﻿"use client";
+import { useState } from "react";
+import {
+  FileText, PenTool, Zap, Type, Image, MousePointer,
+  Camera, Video, Share2, Users, Briefcase,
+  PlayCircle, Mail, Film, Monitor, BookOpen, Library, Archive,
+  Settings, Menu, ChevronRight
+} from "lucide-react";
+import { useBrandVoice } from "@/context/BrandVoiceContext";
+import ContentBrief from "@/components/tools/ContentBrief";
+import ScriptWriter from "@/components/tools/ScriptWriter";
+import HookGenerator from "@/components/tools/HookGenerator";
+import TitleGenerator from "@/components/tools/TitleGenerator";
+import ThumbnailBrief from "@/components/tools/ThumbnailBrief";
+import CtaGenerator from "@/components/tools/CtaGenerator";
+import InstagramCaption from "@/components/tools/InstagramCaption";
+import TikTokCaption from "@/components/tools/TikTokCaption";
+import FacebookCaption from "@/components/tools/FacebookCaption";
+import CommunityPost from "@/components/tools/CommunityPost";
+import LinkedInPost from "@/components/tools/LinkedInPost";
+import YouTubeDescription from "@/components/tools/YouTubeDescription";
+import EmailIdea from "@/components/tools/EmailIdea";
+import ShortsScript from "@/components/tools/ShortsScript";
+import Teleprompter from "@/components/tools/Teleprompter";
+import DemoGuide from "@/components/tools/DemoGuide";
+import PromptVault from "@/components/tools/PromptVault";
+import DemoLibrary from "@/components/tools/DemoLibrary";
+import PackHistory from "@/components/tools/PackHistory";
+import BrandVoiceSettings from "@/components/tools/BrandVoiceSettings";
+
+type ToolId =
+  | 'content-brief' | 'script-writer' | 'hook-generator' | 'title-generator'
+  | 'thumbnail-brief' | 'cta-generator'
+  | 'instagram-caption' | 'tiktok-caption' | 'facebook-caption' | 'community-post' | 'linkedin-post'
+  | 'youtube-description' | 'email-idea' | 'shorts-script'
+  | 'teleprompter' | 'demo-guide'
+  | 'prompt-vault' | 'demo-library' | 'pack-history'
+  | 'brand-voice';
+
+interface Tool {
+  id: ToolId;
+  label: string;
+  icon: React.ComponentType<{ size?: number | string; className?: string }>;
+  component: React.ComponentType;
+}
+
+const SECTIONS = [
+  { label: 'GENERATE', tools: [
+    { id: 'content-brief' as ToolId, label: 'Content Brief', icon: FileText, component: ContentBrief },
+    { id: 'script-writer' as ToolId, label: 'Script Writer', icon: PenTool, component: ScriptWriter },
+    { id: 'hook-generator' as ToolId, label: 'Hook Generator', icon: Zap, component: HookGenerator },
+    { id: 'title-generator' as ToolId, label: 'Title Generator', icon: Type, component: TitleGenerator },
+    { id: 'thumbnail-brief' as ToolId, label: 'Thumbnail Brief', icon: Image, component: ThumbnailBrief },
+    { id: 'cta-generator' as ToolId, label: 'CTA Generator', icon: MousePointer, component: CtaGenerator },
+  ]},
+  { label: 'CREATE SOCIAL', tools: [
+    { id: 'instagram-caption' as ToolId, label: 'Instagram Caption', icon: Camera, component: InstagramCaption },
+    { id: 'tiktok-caption' as ToolId, label: 'TikTok Caption', icon: Video, component: TikTokCaption },
+    { id: 'facebook-caption' as ToolId, label: 'Facebook Caption', icon: Share2, component: FacebookCaption },
+    { id: 'community-post' as ToolId, label: 'Community Post', icon: Users, component: CommunityPost },
+    { id: 'linkedin-post' as ToolId, label: 'LinkedIn Post', icon: Briefcase, component: LinkedInPost },
+  ]},
+  { label: 'REPURPOSE', tools: [
+    { id: 'youtube-description' as ToolId, label: 'YouTube Description', icon: PlayCircle, component: YouTubeDescription },
+    { id: 'email-idea' as ToolId, label: 'Email Idea', icon: Mail, component: EmailIdea },
+    { id: 'shorts-script' as ToolId, label: 'Shorts Script', icon: Film, component: ShortsScript },
+  ]},
+  { label: 'RECORD', tools: [
+    { id: 'teleprompter' as ToolId, label: 'Teleprompter', icon: Monitor, component: Teleprompter },
+    { id: 'demo-guide' as ToolId, label: 'Demo Guide', icon: BookOpen, component: DemoGuide },
+  ]},
+  { label: 'LIBRARY', tools: [
+    { id: 'prompt-vault' as ToolId, label: 'Prompt Vault', icon: Archive, component: PromptVault },
+    { id: 'demo-library' as ToolId, label: 'Demo Library', icon: Library, component: DemoLibrary },
+    { id: 'pack-history' as ToolId, label: 'Pack History', icon: FileText, component: PackHistory },
+  ]},
+];
+
+const SETTINGS_TOOL: Tool = { id: 'brand-voice', label: 'Brand Voice', icon: Settings, component: BrandVoiceSettings };
+const TEAL = '#0D5C6B';
+const GOLD = '#F5C842';
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [activeTool, setActiveTool] = useState<ToolId>('content-brief');
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { brandVoice } = useBrandVoice();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const allTools = [...SECTIONS.flatMap(s => s.tools), SETTINGS_TOOL];
+  const ActiveComponent = allTools.find(t => t.id === activeTool)?.component ?? ContentBrief;
+  const activeLabel = allTools.find(t => t.id === activeTool)?.label ?? 'Content Brief';
+  const brandActive = !!brandVoice.apiKey;
+
+  function selectTool(id: ToolId) {
+    setActiveTool(id);
+    setSidebarOpen(false);
+  }
+
+  const SidebarContent = () => (
+    <div className="flex flex-col h-full" style={{ background: TEAL }}>
+      <div className="p-6 border-b border-white/10">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold flex-shrink-0" style={{ background: GOLD, color: TEAL }}>SR</div>
+          <div>
+            <div className="text-white font-bold text-sm leading-tight">Still Relevant</div>
+            <div className="text-white/60 text-xs">Studio</div>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      </div>
+      <nav className="flex-1 overflow-y-auto p-4 space-y-6">
+        {SECTIONS.map(section => (
+          <div key={section.label}>
+            <div className="text-white/40 text-xs font-semibold tracking-widest mb-2 px-2">{section.label}</div>
+            <div className="space-y-0.5">
+              {section.tools.map(tool => {
+                const active = activeTool === tool.id;
+                return (
+                  <button key={tool.id} onClick={() => selectTool(tool.id)}
+                    className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all"
+                    style={{ background: active ? GOLD : 'transparent', color: active ? TEAL : 'rgba(255,255,255,0.85)' }}>
+                    <tool.icon size={15} />
+                    <span className="text-sm font-medium">{tool.label}</span>
+                    {active && <ChevronRight size={12} className="ml-auto" />}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+        <div className="border-t border-white/10 pt-4">
+          <div className="text-white/40 text-xs font-semibold tracking-widest mb-2 px-2">SETTINGS</div>
+          <button onClick={() => selectTool('brand-voice')}
+            className="w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-all"
+            style={{ background: activeTool === 'brand-voice' ? GOLD : 'transparent', color: activeTool === 'brand-voice' ? TEAL : 'rgba(255,255,255,0.85)' }}>
+            <Settings size={15} />
+            <span className="text-sm font-medium">Brand Voice</span>
+          </button>
+        </div>
+      </nav>
+      <div className="p-4 border-t border-white/10">
+        <div className="flex items-center gap-2 px-2">
+          <div className="w-2 h-2 rounded-full flex-shrink-0" style={{ background: brandActive ? '#22c55e' : '#f59e0b' }} />
+          <span className="text-xs" style={{ color: brandActive ? '#86efac' : '#fcd34d' }}>
+            {brandActive ? 'Brand voice active' : 'Set up Brand Voice'}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="flex h-screen overflow-hidden bg-white">
+      <div className="hidden md:flex w-60 flex-col flex-shrink-0"><SidebarContent /></div>
+      {sidebarOpen && (
+        <div className="fixed inset-0 z-50 flex md:hidden">
+          <div className="w-64 flex-shrink-0"><SidebarContent /></div>
+          <div className="flex-1 bg-black/50" onClick={() => setSidebarOpen(false)} />
+        </div>
+      )}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        <div className="flex items-center gap-4 px-4 md:px-8 py-4 border-b border-gray-100 flex-shrink-0">
+          <button className="md:hidden p-2 rounded-lg hover:bg-gray-100" onClick={() => setSidebarOpen(true)}><Menu size={20} /></button>
+          <h1 className="text-lg font-semibold text-gray-900">{activeLabel}</h1>
+          {activeTool === 'content-brief' && (
+            <span className="ml-2 text-xs px-2 py-0.5 rounded-full font-medium" style={{ background: '#FEF3C7', color: '#92400E' }}>Headline Tool</span>
+          )}
+        </div>
+        <div className="flex-1 overflow-y-auto">
+          <div className="max-w-4xl mx-auto px-4 md:px-8 py-6"><ActiveComponent /></div>
+        </div>
+      </div>
     </div>
   );
 }
