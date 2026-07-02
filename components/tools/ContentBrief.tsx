@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Copy, Check, ChevronDown, ChevronUp } from "lucide-react";
 import { useBrandVoice } from "@/context/BrandVoiceContext";
 import { buildBrandVoiceSystemPrompt } from "@/lib/brandVoice";
+import { usePersistedOutput } from "@/hooks/usePersistedOutput";
 
 const TEAL = '#0D5C6B';
 const GOLD = '#F5C842';
@@ -54,11 +55,11 @@ function Card({ title, id, children, copyText, copied, onCopy, defaultOpen = fal
 
 export default function ContentBrief() {
   const { brandVoice } = useBrandVoice();
-  const [topic, setTopic] = useState('');
+  const [topic, persistTopic] = usePersistedOutput('sr-output-content-brief-topic', '');
+  const [pack, persistPack] = usePersistedOutput<PackData | null>('sr-output-content-brief', null);
+  const [rawResult, persistRawResult] = usePersistedOutput('sr-output-content-brief-raw', '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [pack, setPack] = useState<PackData | null>(null);
-  const [rawResult, setRawResult] = useState('');
   const [copied, setCopied] = useState<string | null>(null);
   const [msgIdx, setMsgIdx] = useState(0);
 
@@ -74,7 +75,7 @@ export default function ContentBrief() {
 
   async function generate() {
     if (!topic.trim()) return;
-    setLoading(true); setError(''); setPack(null); setRawResult('');
+    setLoading(true); setError(''); persistPack(null); persistRawResult('');
     const userPrompt = `Generate a complete Production Pack for this topic: "${topic}"
 
 Return ONLY valid JSON. No markdown, no explanation. The JSON must match this exact structure:
@@ -110,11 +111,11 @@ Rules: British English. Warm, practical. Script needs [PAUSE] and [SHOW SCREEN] 
       try {
         const jsonMatch = text.match(/\{[\s\S]*\}/);
         const parsed = JSON.parse(jsonMatch ? jsonMatch[0] : text) as PackData;
-        setPack(parsed);
+        persistPack(parsed);
         const hk = 'sr-pack-history';
         const eh = JSON.parse(localStorage.getItem(hk) || '[]') as unknown[];
         localStorage.setItem(hk, JSON.stringify([{ id: Date.now().toString(), topic, savedAt: new Date().toISOString(), data: parsed }, ...eh].slice(0, 50)));
-      } catch { setRawResult(text); }
+      } catch { persistRawResult(text); }
     } catch (e: unknown) { setError(e instanceof Error ? e.message : 'Something went wrong'); }
     finally { setLoading(false); }
   }
@@ -124,7 +125,7 @@ Rules: British English. Warm, practical. Script needs [PAUSE] and [SHOW SCREEN] 
       <div className="rounded-2xl p-6 border-2" style={{ borderColor: GOLD, background: '#FFFBEB' }}>
         <p className="text-sm text-amber-700 font-medium mb-4">The complete content machine — one topic, 19 outputs</p>
         <label className="block text-sm font-semibold text-gray-800 mb-2">What do you want to teach today?</label>
-        <textarea value={topic} onChange={e => setTopic(e.target.value)}
+        <textarea value={topic} onChange={e => persistTopic(e.target.value)}
           placeholder="e.g. How to use ChatGPT to summarise a long document on your phone"
           className="w-full border border-gray-300 rounded-xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-amber-400"
           rows={3} style={{ fontSize: 16 }} />
@@ -234,3 +235,4 @@ Rules: British English. Warm, practical. Script needs [PAUSE] and [SHOW SCREEN] 
     </div>
   );
 }
+

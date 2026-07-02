@@ -3,16 +3,17 @@ import { useState, useEffect } from "react";
 import { Copy, Check } from "lucide-react";
 import { useBrandVoice } from "@/context/BrandVoiceContext";
 import { buildBrandVoiceSystemPrompt } from "@/lib/brandVoice";
+import { usePersistedOutput } from "@/hooks/usePersistedOutput";
 
 const TEAL = '#0D5C6B';
 const LOADING_MESSAGES = ["Writing your titles...", "Injecting your brand voice...", "Crafting something brilliant...", "Almost there..."];
 
 export default function TitleGenerator() {
   const { brandVoice } = useBrandVoice();
-  const [topic, setTopic] = useState('');
+  const [topic, persistTopic] = usePersistedOutput('sr-output-title-generator-topic', '');
+  const [result, persistResult] = usePersistedOutput('sr-output-title-generator', '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState('');
   const [copied, setCopied] = useState(false);
   const [msgIdx, setMsgIdx] = useState(0);
 
@@ -26,7 +27,7 @@ export default function TitleGenerator() {
 
   async function generate() {
     if (!topic.trim()) return;
-    setLoading(true); setError(''); setResult('');
+    setLoading(true); setError(''); persistResult('');
     const userPrompt = `Generate YouTube titles for a video about: "${topic}"
 
 ## YOUTUBE TITLES
@@ -47,7 +48,7 @@ Rules:
         body: JSON.stringify({ systemPrompt: buildBrandVoiceSystemPrompt(brandVoice), userPrompt, apiKey: brandVoice.apiKey, provider: brandVoice.provider, model: brandVoice.model }) });
       const data = await res.json() as { result?: string; error?: string };
       if (data.error) throw new Error(data.error);
-      setResult(data.result ?? '');
+      persistResult(data.result ?? '');
       const vk = 'sr-prompt-vault';
       const ev = JSON.parse(localStorage.getItem(vk) || '[]') as unknown[];
       localStorage.setItem(vk, JSON.stringify([{ id: Date.now().toString(), tool: 'Title Generator', topic, savedAt: new Date().toISOString() }, ...ev].slice(0, 200)));
@@ -60,7 +61,7 @@ Rules:
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-gray-800 mb-2">What is your video about?</label>
-          <textarea value={topic} onChange={e => setTopic(e.target.value)}
+          <textarea value={topic} onChange={e => persistTopic(e.target.value)}
             placeholder="e.g. Using AI to plan a week of healthy meals on a budget"
             className="w-full border border-gray-300 rounded-xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400"
             rows={3} style={{ fontSize: 16 }} />

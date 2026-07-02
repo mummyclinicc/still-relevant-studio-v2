@@ -3,16 +3,18 @@ import { useState, useEffect } from "react";
 import { Copy, Check } from "lucide-react";
 import { useBrandVoice } from "@/context/BrandVoiceContext";
 import { buildBrandVoiceSystemPrompt } from "@/lib/brandVoice";
+import { usePersistedOutput } from "@/hooks/usePersistedOutput";
 
 const TEAL = '#0D5C6B';
 const LOADING_MESSAGES = ["Writing your community post...", "Injecting your brand voice...", "Crafting something brilliant...", "Almost there..."];
 
 export default function CommunityPost() {
   const { brandVoice } = useBrandVoice();
-  const [topic, setTopic] = useState('');
+  const [topic, persistTopic] = usePersistedOutput('sr-output-community-post-topic', '');
+  const [result, persistResult] = usePersistedOutput('sr-output-community-post', '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [result, setResult] = useState('');
+
   const [copied, setCopied] = useState(false);
   const [msgIdx, setMsgIdx] = useState(0);
 
@@ -26,7 +28,7 @@ export default function CommunityPost() {
 
   async function generate() {
     if (!topic.trim()) return;
-    setLoading(true); setError(''); setResult('');
+    setLoading(true); setError(''); persistResult('');
     const userPrompt = `Write a YouTube Community post about: "${topic}"
 
 Rules:
@@ -42,7 +44,7 @@ Rules:
         body: JSON.stringify({ systemPrompt: buildBrandVoiceSystemPrompt(brandVoice), userPrompt, apiKey: brandVoice.apiKey, provider: brandVoice.provider, model: brandVoice.model }) });
       const data = await res.json() as { result?: string; error?: string };
       if (data.error) throw new Error(data.error);
-      setResult(data.result ?? '');
+      persistResult(data.result ?? '');
       const vk = 'sr-prompt-vault';
       const ev = JSON.parse(localStorage.getItem(vk) || '[]') as unknown[];
       localStorage.setItem(vk, JSON.stringify([{ id: Date.now().toString(), tool: 'Community Post', topic, savedAt: new Date().toISOString() }, ...ev].slice(0, 200)));
@@ -55,7 +57,7 @@ Rules:
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-gray-800 mb-2">What is your post about?</label>
-          <textarea value={topic} onChange={e => setTopic(e.target.value)}
+          <textarea value={topic} onChange={e => persistTopic(e.target.value)}
             placeholder="e.g. A quick tip I discovered about asking AI better questions"
             className="w-full border border-gray-300 rounded-xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400"
             rows={3} style={{ fontSize: 16 }} />
@@ -82,3 +84,4 @@ Rules:
     </div>
   );
 }
+

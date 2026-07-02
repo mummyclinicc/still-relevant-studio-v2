@@ -1,6 +1,7 @@
 ﻿"use client";
 import { useState, useEffect, useRef } from "react";
 import { X } from "lucide-react";
+import { usePersistedOutput } from "@/hooks/usePersistedOutput";
 
 const TEAL = '#0D5C6B';
 const GOLD = '#F5C842';
@@ -26,7 +27,7 @@ function renderScript(script: string, fontSize: number) {
 }
 
 export default function Teleprompter() {
-  const [script, setScript] = useState('');
+  const [script, persistScript] = usePersistedOutput('sr-output-teleprompter', '');
   const [fontSize, setFontSize] = useState(32);
   const [fullscreen, setFullscreen] = useState(false);
   const fullscreenRef = useRef<HTMLDivElement>(null);
@@ -71,7 +72,7 @@ export default function Teleprompter() {
       <div className="space-y-4">
         <div>
           <label className="block text-sm font-semibold text-gray-800 mb-2">Paste your script here</label>
-          <textarea value={script} onChange={e => setScript(e.target.value)}
+          <textarea value={script} onChange={e => persistScript(e.target.value)}
             placeholder="Paste your script here. Use [PAUSE] on its own line for pause markers, and [SHOW SCREEN] inline for screen recording cues."
             className="w-full border border-gray-300 rounded-xl p-4 resize-none focus:outline-none focus:ring-2 focus:ring-teal-400 font-mono"
             rows={12} style={{ fontSize: 14 }} />
