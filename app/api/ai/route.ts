@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from "next/server";
+import { voiceDNA } from "@/lib/brandVoice";
 
 interface AIRequest {
   systemPrompt: string;
@@ -80,6 +81,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json() as AIRequest;
     const { provider, apiKey } = body;
     if (!apiKey) return NextResponse.json({ error: 'No API key provided. Add your API key in Brand Voice settings.' }, { status: 400 });
+
+    // Voice DNA is the final layer applied to every AI call, after the
+    // existing brand voice and tool-specific instructions.
+    body.systemPrompt = `${body.systemPrompt}\n\n${voiceDNA}`;
 
     let result = '';
     if (provider === 'claude') result = await callClaude(body);
