@@ -32,7 +32,7 @@ export default function HookGenerator() {
 
 Label each hook with its type. Use EXACTLY these labels:
 
-CURIOSITY: (make them curious about something they don't know)
+FEELING: Open by naming the exact emotion the viewer is likely feeling right now — not a hypothetical, but a real, specific, recognised feeling. e.g. "You know that moment when you read something from your doctor and you have absolutely no idea what it means? You're not alone." Start with "You know..." or "There's a feeling..." or name the situation directly. Never use "What if" or "Imagine".
 TIME-SAVING: (promise to save them time or effort)
 STORY: (open with a relatable mini story or scenario)
 MYTH-BUSTING: (challenge a common assumption)
